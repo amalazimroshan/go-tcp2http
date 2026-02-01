@@ -49,21 +49,15 @@ func main() {
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
-			continue
+			log.Fatal("error", "error", err)
 		}
 		if conn != nil {
 			fmt.Printf("accepted connection from %s\n", conn.RemoteAddr().String())
 		}
-
-		go func(c net.Conn) {
-			defer c.Close()
-			fmt.Printf("handling connection from %s\n", c.RemoteAddr().String())
-			for line := range getLinesChannel(c) {
-				fmt.Printf("[%s]: %s\n", c.RemoteAddr().String(), line)
-			}
-			fmt.Printf("done handling connection from %s\n", c.RemoteAddr().String())
-		}(conn)
-
+		for line := range getLinesChannel(conn) {
+			fmt.Printf("read: %s\n", line)
+		}
+		conn.Close()
 		fmt.Printf("closed connection from %s\n", conn.RemoteAddr().String())
 	}
 }
